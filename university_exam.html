@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faculty Portal — Academic Subjects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f1ebdc;
+    --paper-deep: #e8dfc9;
+    --ink: #1a1814;
+    --ink-soft: #4a453c;
+    --ink-faint: #8a8475;
+    --rule: #c9bfa6;
+    --accent: #8b2a1f;
+    --accent-soft: #b85847;
+    --gold: #a8843a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { background: var(--paper); color: var(--ink); }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    line-height: 1.55;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(168,132,58,0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(139,42,31,0.06) 0%, transparent 40%);
+    padding: 48px 32px 80px;
+  }
+
+  /* subtle paper grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.04 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    z-index: 0;
+  }
+
+  .container { max-width: 1180px; margin: 0 auto; position: relative; z-index: 1; }
+
+  /* ─────────────── MASTHEAD ─────────────── */
+  .masthead {
+    border-top: 3px double var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 18px 0 14px;
+    margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .masthead .right { display: flex; gap: 22px; }
+
+  .title-bar {
+    text-align: center;
+    padding: 36px 0 28px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 56px;
+  }
+  .title-bar .crest {
+    display: inline-block;
+    width: 44px; height: 44px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .title-bar .crest::before {
+    content: "U";
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 24px;
+    font-style: italic;
+  }
+  .title-bar h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: clamp(40px, 6vw, 68px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .title-bar h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .title-bar .sub {
+    margin-top: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* ─────────────── SECTION HEADERS ─────────────── */
+  .section-label {
+    display: flex; align-items: center; gap: 18px;
+    margin-bottom: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .section-label::before,
+  .section-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  .section-label .num {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ─────────────── SUBJECT GRID ─────────────── */
+  .subjects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+    margin-bottom: 80px;
+  }
+
+  .subject {
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 26px 24px 28px;
+    cursor: pointer;
+    background: transparent;
+    transition: background 0.35s ease, transform 0.35s ease;
+    text-align: left;
+    font-family: inherit;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+  }
+  .subject:hover {
+    background: var(--paper-deep);
+  }
+  .subject.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .subject.active .code,
+  .subject.active .meta { color: var(--paper-deep); }
+  .subject.active .arrow { color: var(--accent-soft); transform: translateX(4px); }
+
+  .subject .top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 30px;
+  }
+  .subject .code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--ink-faint);
+  }
+  .subject .arrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--ink-faint);
+    transition: transform 0.35s ease, color 0.35s ease;
+  }
+  .subject h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+    margin-bottom: 10px;
+  }
+  .subject h3 em { font-style: italic; }
+  .subject .meta {
+    font-size: 12px;
+    color: var(--ink-faint);
+    line-height: 1.5;
+  }
+
+  /* ─────────────── EXAM PAPER ─────────────── */
+  .exam {
+    background: #fbf6e8;
+    border: 1px solid var(--ink);
+    box-shadow:
+      0 1px 0 var(--ink),
+      4px 4px 0 var(--paper-deep),
+      4px 5px 0 var(--ink);
+    padding: 56px 56px 64px;
+    position: relative;
+  }
+  .exam::before {
+    content: "";
+    position: absolute; top: 16px; left: 16px; right: 16px; bottom: 16px;
+    border: 1px solid var(--rule);
+    pointer-events: none;
+  }
+
+  .exam-head {
+    text-align: center;
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 24px;
+    margin-bottom: 32px;
+  }
+  .exam-head .stamp {
+    display: inline-block;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    padding: 4px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    transform: rotate(-1.5deg);
+  }
+  .exam-head h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 42px;
+    line-height: 1.05;
+    margin-bottom: 6px;
+  }
+  .exam-head h2 em { font-style: italic; color: var(--accent); }
+  .exam-head .course {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .exam-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 36px;
+  }
+  .exam-meta .cell {
+    padding: 14px 18px;
+    border-right: 1px solid var(--rule);
+    text-align: left;
+  }
+  .exam-meta .cell:last-child { border-right: none; }
+  .exam-meta .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+  .exam-meta .value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .instructions {
+    background: var(--paper-deep);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    margin-bottom: 40px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .instructions strong {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ─────────────── QUESTIONS ─────────────── */
+  .question {
+    margin-bottom: 36px;
+    padding-bottom: 28px;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .question:last-child { border-bottom: none; margin-bottom: 0; }
+
+  .q-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .q-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 24px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .q-marks {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .q-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    line-height: 1.45;
+    margin-bottom: 18px;
+    color: var(--ink);
+  }
+  .q-text code, .formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    background: var(--paper-deep);
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    font-size: 15px;
+    text-align: left;
+    color: var(--ink-soft);
+    width: 100%;
+  }
+  .option:hover {
+    border-color: var(--ink);
+    background: var(--paper-deep);
+    color: var(--ink);
+  }
+  .option .letter {
+    width: 24px; height: 24px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .option.selected {
+    border-color: var(--accent);
+    background: rgba(139,42,31,0.06);
+    color: var(--ink);
+  }
+  .option.selected .letter {
+    background: var(--accent);
+    color: var(--paper);
+    border-color: var(--accent);
+  }
+
+  .write-area {
+    width: 100%;
+    min-height: 90px;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    background:
+      linear-gradient(to bottom, transparent 0, transparent calc(1.8em - 1px), var(--rule) calc(1.8em - 1px), var(--rule) 1.8em);
+    background-size: 100% 1.8em;
+    line-height: 1.8em;
+    padding: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--ink);
+    resize: vertical;
+    outline: none;
+  }
+  .write-area:focus { background-color: rgba(168,132,58,0.05); }
+
+  /* ─────────────── FOOTER ─────────────── */
+  .exam-foot {
+    margin-top: 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 20px;
+    border-top: 3px double var(--ink);
+  }
+  .submit {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 14px 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .submit:hover { background: var(--accent); }
+
+  .signature {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 720px) {
+    body { padding: 24px 16px 60px; }
+    .exam { padding: 32px 22px; }
+    .exam::before { top: 10px; left: 10px; right: 10px; bottom: 10px; }
+    .exam-meta { grid-template-columns: repeat(2, 1fr); }
+    .exam-meta .cell:nth-child(2) { border-right: none; }
+    .exam-meta .cell:nth-child(1),
+    .exam-meta .cell:nth-child(2) { border-bottom: 1px solid var(--rule); }
+    .title-bar h1 { font-size: 38px; }
+    .exam-head h2 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <span>Vol. XXIV — № 03</span>
+    <div class="right">
+      <span>Spring Semester 2026</span>
+      <span>Registrar's Office</span>
+    </div>
+  </div>
+
+  <!-- TITLE -->
+  <div class="title-bar">
+    <div class="crest"></div>
+    <h1>The University <em>Examination</em> Hall</h1>
+    <div class="sub">— Faculty of Arts &amp; Sciences · Course Catalogue —</div>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div class="section-label">
+    <span><span class="num">I.</span> &nbsp; Available Subjects</span>
+  </div>
+
+  <div class="subjects" id="subjects">
+    <button class="subject active" data-key="math">
+      <div class="top"><span class="code">MATH 201</span><span class="arrow">→</span></div>
+      <h3>Calculus <em>II</em></h3>
+      <div class="meta">Integration · Series · 4 credits</div>
+    </button>
+
+    <button class="subject" data-key="cs">
+      <div class="top"><span class="code">CS 314</span><span class="arrow">→</span></div>
+      <h3>Algorithms &amp; <em>Data Structures</em></h3>
+      <div class="meta">Complexity · Graphs · 3 credits</div>
+    </button>
+
+    <button class="subject" data-key="phys">
+      <div class="top"><span class="code">PHYS 102</span><span class="arrow">→</span></div>
+      <h3>Classical <em>Mechanics</em></h3>
+      <div class="meta">Newton · Energy · 4 credits</div>
+    </button>
+
+    <button class="subject" data-key="lit">
+      <div class="top"><span class="code">LIT 220</span><span class="arrow">→</span></div>
+      <h3>Modern <em>Literature</em></h3>
+      <div class="meta">20th c. fiction · 3 credits</div>
+    </button>
+
+    <button class="subject" data-key="hist">
+      <div class="top"><span class="code">HIST 150</span><span class="arrow">→</span></div>
+      <h3>World <em>History</em></h3>
+      <div class="meta">1500 – Present · 3 credits</div>
+    </button>
+
+    <button class="subject" data-key="econ">
+      <div class="top"><span class="code">ECON 210</span><span class="arrow">→</span></div>
+      <h3>Microeco<em>nomics</em></h3>
+      <div class="meta">Markets · Game theory · 3 credits</div>
+    </button>
+  </div>
+
+  <!-- EXAM -->
+  <div class="section-label">
+    <span><span class="num">II.</span> &nbsp; Sample Examination Paper</span>
+  </div>
+
+  <div class="exam">
+    <div class="exam-head">
+      <div class="stamp">Specimen Paper</div>
+      <h2 id="examTitle">Calculus <em>II</em></h2>
+      <div class="course" id="examCourse">MATH 201 · Midterm Examination</div>
+    </div>
+
+    <div class="exam-meta">
+      <div class="cell">
+        <div class="label">Date</div>
+        <div class="value">15 May 2026</div>
+      </div>
+      <div class="cell">
+        <div class="label">Duration</div>
+        <div class="value">2 Hours</div>
+      </div>
+      <div class="cell">
+        <div class="label">Total Marks</div>
+        <div class="value">100</div>
+      </div>
+      <div class="cell">
+        <div class="label">Hall</div>
+        <div class="value">B-204</div>
+      </div>
+    </div>
+
+    <div class="instructions">
+      <strong>Instructions to Candidates</strong>
+      Answer all four questions. Show all working clearly. Calculators are permitted but not required. Mobile devices must be switched off and placed in the marked envelope.
+    </div>
+
+    <!-- Q1 -->
+    <div class="question">
+      <div class="q-head">
+        <span class="q-num">Question I.</span>
+        <span class="q-marks">[20 marks]</span>
+      </div>
+      <div class="q-text">Evaluate the indefinite integral <span class="formula">∫ x · cos(x) dx</span> using integration by parts. Which of the following is correct?</div>
+      <div class="options">
+        <button class="option"><span class="letter">A</span><span>x · sin(x) + cos(x) + C</span></button>
+        <button class="option"><span class="letter">B</span><span>x · sin(x) − cos(x) + C</span></button>
+        <button class="option"><span class="letter">C</span><span>x² · sin(x) / 2 + C</span></button>
+        <button class="option"><span class="letter">D</span><span>−x · sin(x) + cos(x) + C</span></button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question">
+      <div class="q-head">
+        <span class="q-num">Question II.</span>
+        <span class="q-marks">[25 marks]</span>
+      </div>
+      <div class="q-text">Determine whether the series <span class="formula">Σ (n=1 → ∞) 1 / n²</span> converges or diverges. Justify your answer using an appropriate test.</div>
+      <textarea class="write-area" placeholder="Begin your answer here…"></textarea>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question">
+      <div class="q-head">
+        <span class="q-num">Question III.</span>
+        <span class="q-marks">[25 marks]</span>
+      </div>
+      <div class="q-text">A region is bounded by <span class="formula">y = x²</span> and <span class="formula">y = 2x</span>. Which expression gives its area?</div>
+      <div class="options">
+        <button class="option"><span class="letter">A</span><span>∫₀² (2x − x²) dx</span></button>
+        <button class="option"><span class="letter">B</span><span>∫₀² (x² − 2x) dx</span></button>
+        <button class="option"><span class="letter">C</span><span>∫₀¹ (2x − x²) dx</span></button>
+        <button class="option"><span class="letter">D</span><span>∫₋₂² (x² + 2x) dx</span></button>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question">
+      <div class="q-head">
+        <span class="q-num">Question IV.</span>
+        <span class="q-marks">[30 marks]</span>
+      </div>
+      <div class="q-text">State and prove the Fundamental Theorem of Calculus. Illustrate with one worked example of your choosing.</div>
+      <textarea class="write-area" placeholder="Begin your answer here…" style="min-height: 140px;"></textarea>
+    </div>
+
+    <div class="exam-foot">
+      <span class="signature">— end of paper —</span>
+      <button class="submit">Submit Paper</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Subject → exam content
+  const exams = {
+    math: { title: 'Calculus <em>II</em>',           course: 'MATH 201 · Midterm Examination' },
+    cs:   { title: 'Algorithms &amp; <em>Data Structures</em>', course: 'CS 314 · Midterm Examination' },
+    phys: { title: 'Classical <em>Mechanics</em>',   course: 'PHYS 102 · Midterm Examination' },
+    lit:  { title: 'Modern <em>Literature</em>',     course: 'LIT 220 · Midterm Examination' },
+    hist: { title: 'World <em>History</em>',         course: 'HIST 150 · Midterm Examination' },
+    econ: { title: 'Micro<em>economics</em>',        course: 'ECON 210 · Midterm Examination' },
+  };
+
+  const subjects   = document.querySelectorAll('.subject');
+  const examTitle  = document.getElementById('examTitle');
+  const examCourse = document.getElementById('examCourse');
+
+  subjects.forEach(btn => {
+    btn.addEventListener('click', () => {
+      subjects.forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      const key = btn.dataset.key;
+      examTitle.innerHTML  = exams[key].title;
+      examCourse.textContent = exams[key].course;
+      // smooth scroll to exam
+      document.querySelector('.exam').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Multiple-choice selection (per-question)
+  document.querySelectorAll('.question').forEach(q => {
+    const opts = q.querySelectorAll('.option');
+    opts.forEach(o => {
+      o.addEventListener('click', () => {
+        opts.forEach(x => x.classList.remove('selected'));
+        o.classList.add('selected');
+      });
+    });
+  });
+
+  // Submit feedback
+  document.querySelector('.submit').addEventListener('click', () => {
+    alert('Specimen paper — submission disabled.');
+  });
+</script>
+</body>
+</html>
